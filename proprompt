@@ -1,0 +1,52 @@
+give project directory   to this Tech Stack Implementation
+THE API KEYS SHOULD STORE IN .ENV FILES 
+Frontend: HTML5, CSS3, JavaScript (ES6+)
+Backend: Flask (Python)
+Database: MongoDB
+AI Integration: OpenAI API
+Authentication: Flask-Login/JWT
+Notifications: Flask-Mail
+
+Core System Workflows
+1. Student Registration & Profile Management
+Student Registration → Profile Creation → Document Upload → Skills Assessment → AI Profile Analysis
+Process Flow:
+
+Student creates account with institutional email
+Uploads resume in pdf format , academic transcripts in pdf format , skills certificates in pdf format 
+OpenAI API  GPT-4o v1.97+    analyzes documents to extract skills, experience
+System generates comprehensive digital profile
+Skills badge sheet auto-populated and verified 
+
+student_ai_portal/
+├── app.py                       # Flask entry point (routes + app factory)
+├── requirements.txt             # Python dependencies
+├── .env                         # Stores API keys and secrets (DO NOT UPLOAD)
+│
+├── config.py                    # Flask config (loads from .env)
+├── models.py                    # MongoDB models (students, profiles, etc.)
+├── auth.py                      # Authentication (Flask-Login/JWT)
+├── ai_utils.py                  # OpenAI API integration for document/skills analysis
+│
+├── static/                      # Frontend assets
+│   ├── css/
+│   │   └── style.css            # Global styles
+│   ├── js/
+│   │   └── main.js              # Frontend JS
+│   └── uploads/                 # Uploaded student documents
+│
+├── templates/                   # Jinja2 templates
+│   ├── base.html                # Common layout (header/footer)
+│   ├── index.html               # Landing page
+│   ├── register.html            # Student registration form
+│   ├── login.html               # Login page
+│   ├── dashboard.html           # Student dashboard (profile, skills badge)
+│   ├── profile.html             # AI-analyzed student profile
+│
+├── utils/                       # Helper functions
+│   ├── email_utils.py           # Email/SMS notifications
+│   ├── file_handler.py          # File uploads (resume, transcripts, etc.)
+│   └── badge_generator.py       # Auto-generate skills badges
+│
+└── database/
+    └── init_db.py               # MongoDB initialization/connection

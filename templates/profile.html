@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - StudProfile</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .skill-badge {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin: 5px;
+            display: inline-block;
+            font-weight: 500;
+        }
+        .skill-badge.technical {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+        .skill-badge.soft {
+            background: linear-gradient(45deg, #fd7e14, #ffc107);
+        }
+        .document-card {
+            transition: transform 0.3s ease;
+        }
+        .document-card:hover {
+            transform: translateY(-5px);
+        }
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .btn-download {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-white bg-opacity-25 rounded-circle p-3 me-4">
+                            <i class="fas fa-user-graduate fa-2x"></i>
+                        </div>
+                        <div>
+                            <h2 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h2>
+                            <p class="mb-0 opacity-75">{{ student.institution }}</p>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-envelope me-1"></i>{{ student.email }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <p class="mb-1">Member since</p>
+                    <p class="h5">{{ student.registration_date[:10] if student.registration_date else 'N/A' }}</p>
+                    <button class="btn btn-light btn-sm mt-2">
+                        <i class="fas fa-edit me-1"></i>Edit Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-lg-8">
+                <!-- Skills Badge Sheet -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-award text-warning me-2"></i>
+                            Skills Badge Sheet
+                        </h4>
+                        <small class="text-muted">AI-generated skills assessment</small>
+                    </div>
+                    <div class="card-body">
+                        {% if student.skills_badge_sheet %}
+                            <!-- Technical Skills -->
+                            <div class="mb-4">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-code me-1"></i>Technical Skills
+                                </h6>
+                                <div>
+                                    {% if student.skills_badge_sheet.technical_skills %}
+                                        {% for skill in student.skills_badge_sheet.technical_skills %}
+                                            <span class="skill-badge technical">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-muted">No technical skills identified</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Soft Skills -->
+                            <div class="mb-4">
+                                <h6 class="text-success mb-3">
+                                    <i class="fas fa-users me-1"></i>Soft Skills
+                                </h6>
+                                <div>
+                                    {% if student.skills_badge_sheet.soft_skills %}
+                                        {% for skill in student.skills_badge_sheet.soft_skills %}
+                                            <span class="skill-badge soft">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="text-muted">No soft skills identified</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Other Skills -->
+                            {% if student.skills_badge_sheet.other_skills %}
+                            <div class="mb-4">
+                                <h6 class="text-info mb-3">
+                                    <i class="fas fa-star me-1"></i>Other Skills
+                                </h6>
+                                <div>
+                                    {% for skill in student.skills_badge_sheet.other_skills %}
+                                        <span class="skill-badge">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-upload fa-3x text-muted mb-3"></i>
+                                <h6 class="text-muted">No skills analysis available</h6>
+                                <p class="text-muted">Upload your documents to get AI-powered skills assessment</p>
+                                <a href="/upload/{{ student._id or student.id }}" class="btn btn-primary">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Upload Documents
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Experience Summary -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-briefcase text-primary me-2"></i>
+                            Experience Summary
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if student.skills_badge_sheet and student.skills_badge_sheet.experience_summary %}
+                            {% for exp in student.skills_badge_sheet.experience_summary %}
+                                <div class="mb-3 p-3 bg-light rounded">
+                                    <h6 class="mb-1">{{ exp.title if exp is mapping else exp }}</h6>
+                                    {% if exp is mapping %}
+                                        {% if exp.company %}<p class="text-muted mb-1">{{ exp.company }}</p>{% endif %}
+                                        {% if exp.duration %}<small class="text-muted">{{ exp.duration }}</small>{% endif %}
+                                        {% if exp.description %}<p class="mt-2 mb-0">{{ exp.description }}</p>{% endif %}
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center py-3">No experience information available</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Documents -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-file-alt text-success me-2"></i>
+                            Uploaded Documents
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if student.documents %}
+                            <div class="row">
+                                {% for doc in student.documents %}
+                                    <div class="col-md-4 mb-3">
+                                        <div class="card document-card border-2">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                                <h6 class="card-title">{{ doc.type.title() }}</h6>
+                                                <p class="card-text text-muted small">{{ doc.filename }}</p>
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-eye me-1"></i>View
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-file-upload fa-3x text-muted mb-3"></i>
+                                <h6 class="text-muted">No documents uploaded</h6>
+                                <a href="/upload/{{ student._id or student.id }}" class="btn btn-primary">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Upload Documents
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-lg-4">
+                <!-- Statistics -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar text-info me-2"></i>
+                            Profile Statistics
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="stats-card">
+                                    {% set total_skills = 0 %}
+                                    {% if student.skills_badge_sheet %}
+                                        {% if student.skills_badge_sheet.technical_skills %}
+                                            {% set total_skills = total_skills + student.skills_badge_sheet.technical_skills|length %}
+                                        {% endif %}
+                                        {% if student.skills_badge_sheet.soft_skills %}
+                                            {% set total_skills = total_skills + student.skills_badge_sheet.soft_skills|length %}
+                                        {% endif %}
+                                        {% if student.skills_badge_sheet.other_skills %}
+                                            {% set total_skills = total_skills + student.skills_badge_sheet.other_skills|length %}
+                                        {% endif %}
+                                    {% endif %}
+                                    <div class="stats-number">{{ total_skills }}</div>
+                                    <small class="text-muted">Total Skills</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="stats-card">
+                                    <div class="stats-number">{{ student.documents|length if student.documents else 0 }}</div>
+                                    <small class="text-muted">Documents</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stats-card">
+                                    <div class="stats-number">{{ student.skills_badge_sheet.certifications|length if student.skills_badge_sheet and student.skills_badge_sheet.certifications else 0 }}</div>
+                                    <small class="text-muted">Certifications</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stats-card">
+                                    <div class="stats-number">{{ student.skills_badge_sheet.experience_summary|length if student.skills_badge_sheet and student.skills_badge_sheet.experience_summary else 0 }}</div>
+                                    <small class="text-muted">Experiences</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certifications -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-certificate text-warning me-2"></i>
+                            Certifications
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if student.skills_badge_sheet and student.skills_badge_sheet.certifications %}
+                            {% for cert in student.skills_badge_sheet.certifications %}
+                                <div class="mb-3 p-3 border rounded">
+                                    <h6 class="mb-1">{{ cert.name if cert is mapping else cert }}</h6>
+                                    {% if cert is mapping %}
+                                        {% if cert.issuer %}<p class="text-muted mb-1">{{ cert.issuer }}</p>{% endif %}
+                                        {% if cert.date %}<small class="text-muted">{{ cert.date }}</small>{% endif %}
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center py-3">No certifications found</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs text-secondary me-2"></i>
+                            Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-download">
+                                <i class="fas fa-download me-2"></i>Download Profile
+                            </button>
+                            <button class="btn btn-outline-primary">
+                                <i class="fas fa-share me-2"></i>Share Profile
+                            </button>
+                            <a href="/upload/{{ student._id or student.id }}" class="btn btn-outline-warning">
+                                <i class="fas fa-plus me-2"></i>Add Documents
+                            </a>
+                            <button class="btn btn-outline-danger">
+                                <i class="fas fa-trash me-2"></i>Delete Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Completeness -->
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-chart-pie text-info me-2"></i>
+                            Profile Completeness
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% set completeness = 0 %}
+                        {% if student.first_name and student.last_name %}{% set completeness = completeness + 20 %}{% endif %}
+                        {% if student.email %}{% set completeness = completeness + 20 %}{% endif %}
+                        {% if student.documents %}{% set completeness = completeness + 30 %}{% endif %}
+                        {% if student.skills_badge_sheet %}{% set completeness = completeness + 30 %}{% endif %}
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Complete</span>
+                            <span>{{ completeness }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {{ completeness }}%" role="progressbar"></div>
+                        </div>
+                        <small class="text-muted mt-2 d-block">
+                            {% if completeness < 100 %}
+                                Upload more documents to improve your profile completeness
+                            {% else %}
+                                Your profile is complete!
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Home Button -->
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-outline-secondary">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Download profile functionality
+        document.querySelector('.btn-download').addEventListener('click', function() {
+            const studentData = {
+                name: "{{ student.first_name }} {{ student.last_name }}",
+                email: "{{ student.email }}",
+                institution: "{{ student.institution }}",
+                skills: {{ student.skills_badge_sheet|tojson if student.skills_badge_sheet else '{}' }},
+                documents: {{ student.documents|length if student.documents else 0 }}
+            };
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(studentData, null, 2));
+            const downloadLink = document.createElement('a');
+            downloadLink.setAttribute("href", dataStr);
+            downloadLink.setAttribute("download", "profile_{{ student.first_name }}_{{ student.last_name }}.json");
+            downloadLink.click();
+        });
+
+        // Share profile functionality
+        document.querySelector('.btn-outline-primary').addEventListener('click', function() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Academic Profile',
+                    text: 'Check out my AI-analyzed academic profile on StudProfile!',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                navigator.clipboard.writeText(window.location.href).then(function() {
+                    alert('Profile URL copied to clipboard!');
+                });
+            }
+        });
+
+        // Delete profile confirmation
+        document.querySelector('.btn-outline-danger').addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete your profile? This action cannot be undone.')) {
+                // Implementation for profile deletion
+                alert('Profile deletion functionality would be implemented here.');
+            }
+        });
+    </script>
+</body>
+</html>

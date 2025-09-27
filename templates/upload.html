@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Upload - StudProfile</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #667eea;
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+        .upload-area.has-file {
+            border-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .progress-container {
+            display: none;
+        }
+        .analysis-results {
+            display: none;
+        }
+        .skill-badge {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            margin: 3px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card">
+                    <div class="card-header bg-white text-center py-4">
+                        <h2 class="mb-0">
+                            <i class="fas fa-cloud-upload-alt text-primary me-2"></i>
+                            Upload Your Documents
+                        </h2>
+                        <p class="text-muted mt-2">Upload your academic documents for AI analysis</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="alert-container"></div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="progress-container mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Processing Documents...</span>
+                                <span id="progress-text">0%</span>
+                            </div>
+                            <div class="progress">
+                                <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     style="width: 0%" role="progressbar"></div>
+                            </div>
+                        </div>
+                        
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="row">
+                                <!-- Resume Upload -->
+                                <div class="col-lg-4 mb-4">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-file-alt me-2"></i>Resume
+                                    </h5>
+                                    <div class="upload-area" id="resume-area">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                        <h6>Upload Resume</h6>
+                                        <p class="text-muted mb-0">PDF format only</p>
+                                        <input type="file" id="resume" name="resume" accept=".pdf" class="d-none">
+                                    </div>
+                                    <div id="resume-info" class="mt-2"></div>
+                                </div>
+                                
+                                <!-- Transcript Upload -->
+                                <div class="col-lg-4 mb-4">
+                                    <h5 class="text-success mb-3">
+                                        <i class="fas fa-graduation-cap me-2"></i>Academic Transcript
+                                    </h5>
+                                    <div class="upload-area" id="transcript-area">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                        <h6>Upload Transcript</h6>
+                                        <p class="text-muted mb-0">PDF format only</p>
+                                        <input type="file" id="transcript" name="transcript" accept=".pdf" class="d-none">
+                                    </div>
+                                    <div id="transcript-info" class="mt-2"></div>
+                                </div>
+                                
+                                <!-- Certificate Upload -->
+                                <div class="col-lg-4 mb-4">
+                                    <h5 class="text-warning mb-3">
+                                        <i class="fas fa-certificate me-2"></i>Skills Certificate
+                                    </h5>
+                                    <div class="upload-area" id="certificate-area">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                        <h6>Upload Certificate</h6>
+                                        <p class="text-muted mb-0">PDF format only</p>
+                                        <input type="file" id="certificate" name="certificate" accept=".pdf" class="d-none">
+                                    </div>
+                                    <div id="certificate-info" class="mt-2"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <button type="submit" id="submitBtn" class="btn btn-primary btn-lg" disabled>
+                                    <i class="fas fa-brain me-2"></i>Analyze with AI
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Analysis Results -->
+                        <div class="analysis-results mt-5">
+                            <hr>
+                            <h3 class="text-center mb-4">
+                                <i class="fas fa-chart-line text-success me-2"></i>
+                                Analysis Results
+                            </h3>
+                            
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-cogs text-primary me-2"></i>
+                                                Technical Skills
+                                            </h5>
+                                            <div id="technical-skills"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-lg-6">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-users text-success me-2"></i>
+                                                Soft Skills
+                                            </h5>
+                                            <div id="soft-skills"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <i class="fas fa-briefcase text-warning me-2"></i>
+                                                Experience Summary
+                                            </h5>
+                                            <div id="experience-summary"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <a href="/profile/{{ student_id }}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-user me-2"></i>View Complete Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let uploadedFiles = 0;
+        
+        // Setup drag and drop for upload areas
+        ['resume', 'transcript', 'certificate'].forEach(type => {
+            const area = document.getElementById(`${type}-area`);
+            const input = document.getElementById(type);
+            
+            area.addEventListener('click', () => input.click());
+            
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+            
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('dragover');
+            });
+            
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].type === 'application/pdf') {
+                    input.files = files;
+                    handleFileSelection(type, files[0]);
+                } else {
+                    showAlert('Please upload PDF files only!', 'warning');
+                }
+            });
+            
+            input.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelection(type, e.target.files[0]);
+                }
+            });
+        });
+        
+        function handleFileSelection(type, file) {
+            const area = document.getElementById(`${type}-area`);
+            const info = document.getElementById(`${type}-info`);
+            
+            area.classList.add('has-file');
+            area.innerHTML = `
+                <i class="fas fa-file-pdf fa-3x text-success mb-3"></i>
+                <h6 class="text-success">File Selected</h6>
+                <p class="text-muted mb-0">${file.name}</p>
+            `;
+            
+            info.innerHTML = `
+                <small class="text-success">
+                    <i class="fas fa-check me-1"></i>
+                    ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+                </small>
+            `;
+            
+            uploadedFiles++;
+            updateSubmitButton();
+        }
+        
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            if (uploadedFiles > 0) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fas fa-brain me-2"></i>Analyze ${uploadedFiles} Document${uploadedFiles > 1 ? 's' : ''} with AI`;
+            }
+        }
+        
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const studentId = window.location.pathname.split('/')[2];
+            
+            // Show progress
+            document.querySelector('.progress-container').style.display = 'block';
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            submitBtn.disabled = true;
+            
+            // Simulate progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 90) progress = 90;
+                updateProgress(progress);
+            }, 500);
+            
+            try {
+                const response = await fetch(`/upload/${studentId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                clearInterval(progressInterval);
+                updateProgress(100);
+                
+                if (response.ok) {
+                    setTimeout(() => {
+                        document.querySelector('.progress-container').style.display = 'none';
+                        showAnalysisResults(result);
+                        showAlert('Documents analyzed successfully!', 'success');
+                    }, 1000);
+                } else {
+                    showAlert(result.error || 'Upload failed. Please try again.', 'danger');
+                    document.querySelector('.progress-container').style.display = 'none';
+                }
+            } catch (error) {
+                clearInterval(progressInterval);
+                showAlert('Network error. Please try again.', 'danger');
+                document.querySelector('.progress-container').style.display = 'none';
+            } finally {
+                submitBtn.innerHTML = '<i class="fas fa-brain me-2"></i>Analyze with AI';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        function updateProgress(percent) {
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            
+            progressBar.style.width = `${percent}%`;
+            progressText.textContent = `${Math.round(percent)}%`;
+        }
+        
+        function showAnalysisResults(data) {
+            const resultsDiv = document.querySelector('.analysis-results');
+            const skillsBadgeSheet = data.skills_badge_sheet;
+            
+            if (skillsBadgeSheet && !skillsBadgeSheet.error) {
+                // Display technical skills
+                const techSkills = document.getElementById('technical-skills');
+                techSkills.innerHTML = skillsBadgeSheet.technical_skills?.map(skill => 
+                    `<span class="skill-badge">${skill}</span>`
+                ).join('') || '<p class="text-muted">No technical skills identified</p>';
+                
+                // Display soft skills
+                const softSkills = document.getElementById('soft-skills');
+                softSkills.innerHTML = skillsBadgeSheet.soft_skills?.map(skill => 
+                    `<span class="skill-badge">${skill}</span>`
+                ).join('') || '<p class="text-muted">No soft skills identified</p>';
+                
+                // Display experience summary
+                const experience = document.getElementById('experience-summary');
+                experience.innerHTML = skillsBadgeSheet.experience_summary?.map(exp => 
+                    `<div class="mb-2"><strong>${exp.title || exp}</strong></div>`
+                ).join('') || '<p class="text-muted">No experience information found</p>';
+                
+                resultsDiv.style.display = 'block';
+            } else {
+                showAlert('Analysis completed but results may be limited. Please check your profile.', 'warning');
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

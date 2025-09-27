@@ -1,0 +1,276 @@
+## File: templates/dashboard.html
+```html
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student AI Portal{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="welcome-header bg-primary text-white p-4 rounded">
+                <h2 class="mb-2">Welcome back, {{ student.first_name }}!</h2>
+                <p class="mb-0">Manage your profile and track your AI-analyzed skills and achievements.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100 border-primary">
+                <div class="card-body">
+                    <i class="fas fa-file-pdf fa-2x text-primary mb-2"></i>
+                    <h5>Documents</h5>
+                    <p class="card-text">
+                        {% if profile %}
+                            {{ (profile.resume_path|length > 0) + (profile.transcript_path|length > 0) + (profile.certificates_path|length) }}
+                        {% else %}
+                            0
+                        {% endif %}
+                        Uploaded
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body">
+                    <i class="fas fa-cogs fa-2x text-success mb-2"></i>
+                    <h5>Skills</h5>
+                    <p class="card-text">
+                        {% if profile and profile.skills %}
+                            {{ profile.skills|length }}
+                        {% else %}
+                            0
+                        {% endif %}
+                        Identified
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100 border-warning">
+                <div class="card-body">
+                    <i class="fas fa-award fa-2x text-warning mb-2"></i>
+                    <h5>Badges</h5>
+                    <p class="card-text">
+                        {% if profile and profile.badges %}
+                            {{ profile.badges|length }}
+                        {% else %}
+                            0
+                        {% endif %}
+                        Earned
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100 border-info">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                    <h5>Profile</h5>
+                    <p class="card-text">
+                        {% if profile and profile.ai_analysis %}
+                            Complete
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Left Column - Actions -->
+        <div class="col-lg-8">
+            <!-- Document Upload Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Documents</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('upload_documents') }}" enctype="multipart/form-data" id="uploadForm">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="resume" class="form-label">Resume (PDF) *</label>
+                                <input type="file" class="form-control" id="resume" name="resume" accept=".pdf">
+                                {% if profile and profile.resume_path %}
+                                    <small class="text-success">
+                                        <i class="fas fa-check me-1"></i>Uploaded
+                                    </small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="transcript" class="form-label">Transcript (PDF)</label>
+                                <input type="file" class="form-control" id="transcript" name="transcript" accept=".pdf">
+                                {% if profile and profile.transcript_path %}
+                                    <small class="text-success">
+                                        <i class="fas fa-check me-1"></i>Uploaded
+                                    </small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="certificates" class="form-label">Certificates (PDF)</label>
+                                <input type="file" class="form-control" id="certificates" name="certificates" accept=".pdf" multiple>
+                                {% if profile and profile.certificates_path %}
+                                    <small class="text-success">
+                                        <i class="fas fa-check me-1"></i>{{ profile.certificates_path|length }} files
+                                    </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>Upload Documents
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- AI Analysis Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-robot me-2"></i>AI Profile Analysis</h5>
+                </div>
+                <div class="card-body">
+                    {% if profile and profile.ai_analysis %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Profile analysis completed! 
+                            <a href="{{ url_for('profile') }}" class="alert-link">View your detailed profile</a>
+                        </div>
+                    {% elif profile and profile.resume_path %}
+                        <p>Your documents are ready for AI analysis. Click the button below to start the process.</p>
+                        <a href="{{ url_for('analyze_profile') }}" class="btn btn-success">
+                            <i class="fas fa-brain me-2"></i>Start AI Analysis
+                        </a>
+                    {% else %}
+                        <p class="text-muted">Upload your resume to begin AI analysis of your profile.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% if profile %}
+                            {% if profile.ai_analysis %}
+                            <div class="timeline-item">
+                                <i class="fas fa-robot text-success"></i>
+                                <div class="timeline-content">
+                                    <h6>AI Analysis Completed</h6>
+                                    <p class="text-muted mb-0">Profile analysis finished successfully</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if profile.resume_path %}
+                            <div class="timeline-item">
+                                <i class="fas fa-file-pdf text-primary"></i>
+                                <div class="timeline-content">
+                                    <h6>Resume Uploaded</h6>
+                                    <p class="text-muted mb-0">Resume document uploaded and processed</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <div class="timeline-item">
+                            <i class="fas fa-user-plus text-info"></i>
+                            <div class="timeline-content">
+                                <h6>Account Created</h6>
+                                <p class="text-muted mb-0">Welcome to Student AI Portal!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Profile Summary -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Profile Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="profile-avatar bg-primary text-white d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; font-size: 2rem;">
+                            {{ student.first_name[0] }}{{ student.last_name[0] }}
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-center">{{ student.first_name }} {{ student.last_name }}</h6>
+                    <p class="text-center text-muted">{{ student.email }}</p>
+                    
+                    <div class="progress mb-3">
+                        <div class="progress-bar" role="progressbar" style="width: {% if profile and profile.ai_analysis %}100{% elif profile and profile.resume_path %}60{% else %}20{% endif %}%">
+                            Profile {% if profile and profile.ai_analysis %}Complete{% elif profile and profile.resume_path %}60%{% else %}20%{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <a href="{{ url_for('profile') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>View Full Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('resume').click()">
+                            <i class="fas fa-file-pdf me-2"></i>Upload Resume
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" onclick="document.getElementById('transcript').click()">
+                            <i class="fas fa-graduation-cap me-2"></i>Upload Transcript
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="document.getElementById('certificates').click()">
+                            <i class="fas fa-certificate me-2"></i>Upload Certificates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// File upload validation
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const fileInputs = this.querySelectorAll('input[type="file"]');
+    let hasFile = false;
+    
+    fileInputs.forEach(input => {
+        if (input.files.length > 0) {
+            hasFile = true;
+        }
+    });
+    
+    if (!hasFile) {
+        e.preventDefault();
+        alert('Please select at least one file to upload.');
+    }
+});
+</script>
+{% endblock %}
